@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScamSim — 2D Animated Cybersecurity Story Game</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Persistent Top Dark-Navy Navbar -->
+    <header id="game-hud" class="game-hud hidden" aria-label="Game controls">
+      <div class="hud-left">
+        <button id="btn-home" class="nav-brand-btn" title="Back to Title">
+          <span aria-hidden="true">🛡️</span>
+          <span>ScamSim</span>
+        </button>
+      </div>
+
+      <nav class="hud-nav-pills" aria-label="Main navigation">
+        <button id="btn-nav-play" class="nav-pill-btn">🎮 <span data-i18n="navPlay">Play</span></button>
+        <button id="btn-leaderboard-open" class="nav-pill-btn">🏆 <span data-i18n="navLeaderboard">Leaderboard</span></button>
+        <button id="btn-report-open" class="nav-pill-btn">📊 <span data-i18n="navReport">My report</span></button>
+        <button id="btn-profile-open" class="nav-pill-btn">👤 <span data-i18n="navSwitch">Switch</span></button>
+      </nav>
+
+      <div class="hud-right">
+        <div id="hud-summary-pill" class="hud-yellow-pill" title="Player Score, Rank & Streak">
+          <span id="hud-summary-text">Player: 0 pts, Rookie, streak 0</span>
+        </div>
+        <button id="btn-lang-toggle" class="nav-util-btn" title="Switch English / Telugu">
+          <span id="lang-label">EN / తె</span>
+        </button>
+        <button id="btn-music-toggle" class="nav-util-btn active" title="Toggle Music" aria-pressed="true">🎵</button>
+        <button id="btn-sfx-toggle" class="nav-util-btn" title="Toggle Sound Effects" aria-pressed="true">
+          <span id="icon-sfx">🔊</span>
+        </button>
+        <button id="btn-voice-toggle" class="nav-util-btn" title="Toggle Spoken Dialogue" aria-pressed="false">🗣️</button>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: OPENING TITLE SCREEN -->
+    <section id="screen-title" class="screen screen-title active" aria-label="Title Screen">
+      <div class="title-top-controls">
+        <button id="btn-title-lang" class="comic-btn comic-btn-white">🌐 EN / తెలుగు</button>
+      </div>
+
+      <div class="title-content comic-panel-big">
+        <div class="title-badge" data-i18n="titleBadge">INTERACTIVE 2D STORY GAME • SAFE SIMULATOR</div>
+        <h1 class="title-logo">
+          <span class="logo-scam">Scam</span><span class="logo-sim">Sim</span>
+        </h1>
+        <p class="title-tagline" data-i18n="titleTagline">
+          Play animated everyday stories, hunt red flags, and outsmart online scammers—safely.
+        </p>
+
+        <div class="title-characters-stage" id="title-characters-preview" aria-hidden="true"></div>
+
+        <!-- Inline Quick Profile Setup (Nickname + Outfit Colour only) -->
+        <div class="title-quick-profile">
+          <div class="quick-field">
+            <label for="title-nickname-input" data-i18n="nicknameLabel">Nickname (no real name/email/phone):</label>
+            <input id="title-nickname-input" class="comic-input" type="text" maxlength="16" placeholder="e.g. CyberHero" />
+          </div>
+          <div class="quick-field">
+            <span class="quick-lbl" data-i18n="outfitLabel">Alex's Hoodie Colour:</span>
+            <div id="title-outfit-swatches" class="swatch-row"></div>
+          </div>
+        </div>
+
+        <div class="title-actions">
+          <button id="btn-start-game" class="comic-btn comic-btn-primary btn-xl">
+            <span data-i18n="startStory">▶ Start Story</span>
+          </button>
+          <button id="btn-skip-to-stories" class="comic-btn comic-btn-white btn-lg">
+            <span data-i18n="allStoriesBtn">📚 All 12 Stories</span>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SCREEN 2: STORY SELECTION SCREEN -->
+    <section id="screen-stories" class="screen screen-stories" aria-label="Story Selection">
+      <div class="stories-container">
+        <div class="stories-page-actions">
+          <button id="btn-reset-progress" class="comic-btn comic-btn-white reset-progress-btn" data-i18n="resetProgress">Reset Progress</button>
+        </div>
+        <!-- Hero Welcome Card (Matches User Mockup) -->
+        <div class="hero-welcome-card comic-panel">
+          <div id="hero-alex-figure" class="hero-alex-figure" aria-hidden="true"></div>
+          <div class="hero-welcome-body">
+            <h2 id="hero-greeting" class="hero-greeting">Hi Player, pick a story!</h2>
+            <p class="hero-steps-line" data-i18n="heroSteps">
+              ① Watch and choose &nbsp; ② Find the red flags &nbsp; ③ Learn how to stay safe
+            </p>
+            <div class="hero-played-row">
+              <strong id="stories-completed-count">0 of 12 played</strong>
+              <span class="hero-rank-chip" id="stories-rank-chip">🐣 Rookie</span>
+            </div>
+            <div class="hero-progress-track">
+              <div id="stories-played-bar" class="hero-progress-fill" style="width: 0%"></div>
+            </div>
+            <div class="hero-quick-actions">
+              <button id="btn-daily-open" class="comic-btn comic-btn-yellow">
+                <span>⚡</span>
+                <span data-i18n="dailyBtn">Daily Challenge: Scam or Genuine?</span>
+              </button>
+              <button id="btn-replay-intro" class="comic-btn comic-btn-white" data-i18n="watchIntro">↺ Watch Intro</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="stories-grid" class="stories-grid" role="list"></div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: COMIC-PANEL TWO-COLUMN 4-LAYER GAME STAGE -->
+    <main id="screen-game" class="screen screen-game" aria-label="Game Stage">
+      <div class="game-stage-shell">
+        <!-- Top Story Bar: Back button, Title, Progress Bar -->
+        <div class="stage-top-bar">
+          <div class="stage-top-row">
+            <button id="btn-back-stories" class="comic-btn comic-btn-white">
+              <span data-i18n="backAllStories">← All stories</span>
+            </button>
+            <div id="stage-scene-pill" class="stage-scene-pill">Scene 1</div>
+          </div>
+          <h2 id="stage-episode-title" class="stage-episode-title">Phishing email</h2>
+          <div class="stage-progress-track" aria-label="Story progress">
+            <div id="stage-progress-fill" class="stage-progress-fill" style="width: 15%"></div>
+          </div>
+        </div>
+
+        <!-- Two-Column Comic Workspace -->
+        <div id="stage-viewport" class="stage-two-col">
+          <!-- LEFT COLUMN: Layer 1 (Background) + Layer 2 (Characters) + Layer 4 (Comic Speech Bubble) -->
+          <div class="left-comic-column">
+            <div class="scene-frame comic-panel">
+              <div id="layer-background" class="layer-background" aria-hidden="true"></div>
+              <div id="layer-atmosphere" class="layer-atmosphere" aria-hidden="true"></div>
+              <div id="layer-characters" class="layer-characters">
+                <div id="slot-left" class="char-slot"></div>
+                <div id="slot-center" class="char-slot"></div>
+                <div id="slot-right" class="char-slot"></div>
+              </div>
+            </div>
+
+            <!-- Comic Speech Bubble with Upward Pointer -->
+            <div id="dialogue-box" class="speech-bubble comic-panel">
+              <div class="speech-pointer" aria-hidden="true"></div>
+              <div class="speech-header">
+                <div class="speaker-tag">
+                  <span id="speaker-dot" class="speaker-dot"></span>
+                  <span id="speaker-name">Alex</span>
+                  <span id="speaker-role" class="speaker-role">Student</span>
+                </div>
+                <span id="dialogue-hint" class="dialogue-hint">Space / Enter</span>
+              </div>
+              <div id="dialogue-text" class="dialogue-text" aria-live="polite"></div>
+              <div class="speech-footer">
+                <button id="btn-continue" class="comic-btn comic-btn-primary btn-continue-sm">
+                  <span data-i18n="continueBtn">Continue</span> ▸
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: Layer 3 (Interactive Message / Browser / Phone / Red Flag Hunt / Ending) + Decisions -->
+          <div class="right-interactive-column">
+            <div class="device-window comic-panel">
+              <div class="device-window-bar">
+                <div class="window-dots">
+                  <span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span>
+                </div>
+                <div id="device-bar-title" class="device-bar-title">hr@fictional-example.test</div>
+                <div id="clue-tracker" class="clue-tracker hidden">
+                  <span>🚩</span>
+                  <span id="clue-tracker-text">0 / 4</span>
+                </div>
+              </div>
+
+              <div id="interactive-container" class="device-window-body"></div>
+
+              <!-- Decision Buttons integrated cleanly inside the right panel -->
+              <div id="choices-panel" class="choices-panel hidden" role="group" aria-label="Story decisions"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scene Transition Overlay -->
+        <div id="scene-curtain" class="scene-curtain" aria-hidden="true">
+          <div class="curtain-label" id="curtain-label"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- MODAL 1: PLAYER PROFILE (Nickname & Alex Outfit Colour Only) -->
+    <div id="modal-profile" class="modal-overlay hidden" role="dialog" aria-modal="true">
+      <div class="modal-card comic-panel">
+        <div class="modal-header">
+          <h3 data-i18n="profileTitle">🎨 Player Profile</h3>
+          <button class="btn-icon-close" data-close-modal="modal-profile" aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-note" data-i18n="profilePrivacy">Pick a fun nickname and customize Alex's hoodie colour. Never enter your real name, email, or phone number.</p>
+          <div class="form-stack">
+            <label for="profile-nickname-input" data-i18n="nicknameShort">Nickname</label>
+            <input id="profile-nickname-input" class="comic-input" type="text" maxlength="16" placeholder="CyberHero" />
+            <label data-i18n="outfitLabel">Alex's Hoodie Colour</label>
+            <div id="profile-outfit-swatches" class="swatch-row"></div>
+            <div id="profile-alex-preview" class="profile-preview-box"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-save-profile" class="comic-btn comic-btn-primary" data-i18n="saveProfile">Save Profile</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL 2: SCAM REPORT CARD & BADGES -->
+    <div id="modal-report" class="modal-overlay hidden" role="dialog" aria-modal="true">
+      <div class="modal-card comic-panel">
+        <div class="modal-header">
+          <h3 data-i18n="reportTitle">📊 Scam Report Card &amp; Badges</h3>
+          <button class="btn-icon-close" data-close-modal="modal-report" aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="stats-strip">
+            <div class="stat-box">
+              <span class="stat-val" id="stat-total-score">0</span>
+              <span class="stat-lbl" data-i18n="totalPoints">Total Points</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-val" id="stat-rank-label">Rookie</span>
+              <span class="stat-lbl" data-i18n="currentRankLbl">Current Rank</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-val" id="stat-best-streak">0</span>
+              <span class="stat-lbl" data-i18n="bestStreak">Best Streak</span>
+            </div>
+          </div>
+          <div id="report-diagnosis" class="diagnosis-banner"></div>
+          <h4 class="sub-heading" data-i18n="categoryBreakdown">Skill Breakdown by Scam Type</h4>
+          <div id="report-categories" class="report-categories"></div>
+          <h4 class="sub-heading" data-i18n="badgesTitle">Badges &amp; Ranks</h4>
+          <div id="achievements-list" class="achievements-grid"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="comic-btn comic-btn-primary" data-close-modal="modal-report" data-i18n="closeBtn">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL 3: TOP 10 LEADERBOARD -->
+    <div id="modal-leaderboard" class="modal-overlay hidden" role="dialog" aria-modal="true">
+      <div class="modal-card comic-panel">
+        <div class="modal-header">
+          <h3 data-i18n="leaderboardTitle">🏆 Top 10 Leaderboard</h3>
+          <button class="btn-icon-close" data-close-modal="modal-leaderboard" aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-note" data-i18n="leaderboardNote">Compete locally with classmates &amp; fictional campus contenders! Spot scams on the first step and complete Red Flag Hunts to climb to #1.</p>
+          <div id="leaderboard-list" class="leaderboard-list"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="comic-btn comic-btn-primary" data-close-modal="modal-leaderboard" data-i18n="closeBtn">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL 4: DAILY CHALLENGE (SCAM OR GENUINE?) -->
+    <div id="modal-daily" class="modal-overlay hidden" role="dialog" aria-modal="true">
+      <div class="modal-card comic-panel">
+        <div class="modal-header">
+          <h3 data-i18n="dailyTitle">⚡ Daily Challenge: Scam or Genuine?</h3>
+          <button class="btn-icon-close" data-close-modal="modal-daily" aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body" id="daily-body"></div>
+        <div class="modal-footer">
+          <button id="btn-daily-next" class="comic-btn comic-btn-yellow" data-i18n="nextChallenge">Next Message ▸</button>
+          <button class="comic-btn comic-btn-primary" data-close-modal="modal-daily" data-i18n="closeBtn">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/audio.js"></script>
+  <script src="js/characters.js"></script>
+  <script src="js/backgrounds.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/devices.js"></script>
+  <script src="js/scenarios-core.js"></script>
+  <script src="js/scenarios-more.js"></script>
+  <script src="js/engine.js"></script>
+</body>
+</html>
