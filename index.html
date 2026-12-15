@@ -19,7 +19,6 @@
 
       <nav class="hud-nav-pills" aria-label="Main navigation">
         <button id="btn-nav-play" class="nav-pill-btn">🎮 <span data-i18n="navPlay">Play</span></button>
-        <button id="btn-leaderboard-open" class="nav-pill-btn">🏆 <span data-i18n="navLeaderboard">Leaderboard</span></button>
         <button id="btn-report-open" class="nav-pill-btn">📊 <span data-i18n="navReport">My report</span></button>
         <button id="btn-profile-open" class="nav-pill-btn">👤 <span data-i18n="navSwitch">Switch</span></button>
       </nav>
@@ -294,24 +293,7 @@
       </div>
     </div>
 
-    <!-- MODAL 3: TOP 10 LEADERBOARD -->
-    <div id="modal-leaderboard" class="modal-overlay hidden" role="dialog" aria-modal="true">
-      <div class="modal-card comic-panel">
-        <div class="modal-header">
-          <h3 data-i18n="leaderboardTitle">🏆 Top 10 Leaderboard</h3>
-          <button class="btn-icon-close" data-close-modal="modal-leaderboard" aria-label="Close">✕</button>
-        </div>
-        <div class="modal-body">
-          <p class="modal-note" data-i18n="leaderboardNote">Compete locally with classmates &amp; fictional campus contenders! Spot scams on the first step and complete Red Flag Hunts to climb to #1.</p>
-          <div id="leaderboard-list" class="leaderboard-list"></div>
-        </div>
-        <div class="modal-footer">
-          <button class="comic-btn comic-btn-primary" data-close-modal="modal-leaderboard" data-i18n="closeBtn">Done</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- MODAL 4: DAILY CHALLENGE (SCAM OR GENUINE?) -->
+    <!-- MODAL 3: DAILY CHALLENGE (SCAM OR GENUINE?) -->
     <div id="modal-daily" class="modal-overlay hidden" role="dialog" aria-modal="true">
       <div class="modal-card comic-panel">
         <div class="modal-header">

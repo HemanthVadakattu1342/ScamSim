@@ -25,19 +25,6 @@
     { id: 'all_12_master', icon: '🏆', title: 'Cyber Champion', desc: 'Complete every story.' }
   ];
 
-  // Fictional campus contenders for local Top 10 leaderboard
-  const SEEDED_RIVALS = [
-    { nickname: 'Ananya_Sec', score: 620, outfit: 'indigo' },
-    { nickname: 'Vikram99', score: 510, outfit: 'teal' },
-    { nickname: 'PriyaByte', score: 430, outfit: 'berry' },
-    { nickname: 'Karthik_K', score: 345, outfit: 'emerald' },
-    { nickname: 'DivyaShield', score: 260, outfit: 'coral' },
-    { nickname: 'RohanDev', score: 195, outfit: 'gold' },
-    { nickname: 'Sneha_C', score: 130, outfit: 'teal' },
-    { nickname: 'Arjun_07', score: 85, outfit: 'indigo' },
-    { nickname: 'Meera_S', score: 45, outfit: 'berry' }
-  ];
-
   let progress = loadProgress();
 
   // Runtime state
@@ -106,7 +93,7 @@
   }
 
   function closeAllModals() {
-    ['modal-profile', 'modal-report', 'modal-leaderboard', 'modal-daily', 'modal-case-files', 'modal-theme-choice'].forEach((id) => {
+    ['modal-profile', 'modal-report', 'modal-daily', 'modal-case-files', 'modal-theme-choice'].forEach((id) => {
       $(id).classList.add('hidden');
     });
   }
@@ -142,12 +129,6 @@
       document.title = 'ScamSim — My Report';
       switchScreen(screenStories);
       openReportModal(true);
-      return;
-    }
-    if (route === '/leaderboard') {
-      document.title = 'ScamSim — Leaderboard';
-      switchScreen(screenStories);
-      openLeaderboardModal(true);
       return;
     }
     if (route === '/daily') {
@@ -1035,35 +1016,6 @@
     $('modal-report').classList.remove('hidden');
   }
 
-  function openLeaderboardModal(fromRoute) {
-    if (!fromRoute) {
-      navigate('/leaderboard');
-      return;
-    }
-    ScamAudio.modal();
-    const combined = [
-      ...SEEDED_RIVALS.map((r) => ({ ...r, isMe: false })),
-      { nickname: progress.nickname || 'Player', score: progress.totalScore, outfit: progress.outfit, isMe: true }
-    ].sort((a, b) => b.score - a.score).slice(0, 10);
-
-    $('leaderboard-list').innerHTML = combined.map((row, idx) => {
-      const rank = getRank(row.score);
-      const color = (ScamCharacters.getOutfitColors().find((o) => o.id === row.outfit) || {}).main || '#0d9488';
-      return `
-        <div class="lb-row ${row.isMe ? 'me' : ''}">
-          <span class="lb-rank">#${idx + 1}</span>
-          <span class="lb-name">
-            <span class="avatar-swatch" style="background:${color};"></span>
-            <span>${escapeHtml(row.nickname)}${row.isMe ? ' (You)' : ''}</span>
-            <span class="rank-mini">${rank.icon} ${ScamI18n.t(rank.key)}</span>
-          </span>
-          <span class="lb-score">${row.score} pts</span>
-        </div>
-      `;
-    }).join('');
-    $('modal-leaderboard').classList.remove('hidden');
-  }
-
   function renderDailyChallenge() {
     const pool = ScamI18n.getDailyChallenges();
     const item = pool[dailyIndex % pool.length];
@@ -1268,7 +1220,6 @@
       showToast(`Saved profile for ${progress.nickname}!`);
     });
     $('btn-report-open').addEventListener('click', openReportModal);
-    $('btn-leaderboard-open').addEventListener('click', openLeaderboardModal);
     $('btn-daily-open').addEventListener('click', openDailyModal);
     $('btn-case-files-open').addEventListener('click', openCaseFilesModal);
     $('case-files-list').addEventListener('click', (event) => {

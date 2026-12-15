@@ -75,7 +75,6 @@ body[data-theme="dark"] .modal-card,
 body[data-theme="dark"] .case-file-item,
 body[data-theme="dark"] .daily-msg-card,
 body[data-theme="dark"] .stat-box,
-body[data-theme="dark"] .lb-row,
 body[data-theme="dark"] .diagnosis-banner {
   background-color: var(--surface);
   color: var(--ink);
@@ -325,23 +324,6 @@ button:focus-visible, input:focus-visible {
 .nav-util-btn.active {
   background: #4f46e5;
   border-color: #fde047;
-}
-
-.avatar-swatch {
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  border: 2px solid var(--ink);
-  display: inline-block;
-}
-
-.rank-mini {
-  background: #ffffff;
-  border: 1.5px solid var(--ink);
-  padding: 2px 7px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 800;
 }
 
 /* --------------------------------------------------------------------------
@@ -1573,7 +1555,7 @@ button:focus-visible, input:focus-visible {
 }
 
 /* --------------------------------------------------------------------------
-   Modals (Profile, Scam Report Card, Leaderboard, Daily Challenge)
+   Modals (Profile, Scam Report Card, Daily Challenge)
    -------------------------------------------------------------------------- */
 .modal-overlay {
   position: fixed;
@@ -1756,47 +1738,6 @@ button:focus-visible, input:focus-visible {
 .ach-title { font-size: 13px; font-weight: 800; }
 .ach-desc { font-size: 11.5px; color: #334155; }
 
-/* Leaderboard */
-.leaderboard-list {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.lb-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 9px 13px;
-  border-radius: 12px;
-  border: 2px solid var(--ink);
-  background: #f8fafc;
-  font-size: 13.5px;
-  font-weight: 700;
-}
-
-.lb-row.me {
-  background: #fef08a;
-  box-shadow: 3px 3px 0px var(--ink);
-}
-
-.lb-rank {
-  width: 28px;
-  font-weight: 900;
-  color: var(--primary);
-}
-
-.lb-name {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.lb-score {
-  font-weight: 900;
-}
-
 /* Daily Challenge */
 .daily-msg-card {
   border: 2px solid var(--ink);
@@ -1973,7 +1914,6 @@ body[data-theme="dark"] .stat-box,
 body[data-theme="dark"] .diagnosis-banner,
 body[data-theme="dark"] .report-cat-card,
 body[data-theme="dark"] .ach-item,
-body[data-theme="dark"] .lb-row,
 body[data-theme="dark"] .daily-msg-card,
 body[data-theme="dark"] .daily-feedback {
   border-color: var(--outline-ink);
@@ -1987,7 +1927,6 @@ body[data-theme="dark"] .hero-rank-chip,
 body[data-theme="dark"] .inspectable-hotspot.inspected,
 body[data-theme="dark"] .ending-pill.learned,
 body[data-theme="dark"] .hunt-banner,
-body[data-theme="dark"] .lb-row.me,
 body[data-theme="dark"] .toast-msg {
   color: #201b32;
 }
@@ -2017,7 +1956,6 @@ body[data-theme="dark"] .stat-box,
 body[data-theme="dark"] .diagnosis-banner,
 body[data-theme="dark"] .report-cat-card,
 body[data-theme="dark"] .ach-item,
-body[data-theme="dark"] .lb-row,
 body[data-theme="dark"] .daily-msg-card {
   background-color: var(--surface);
   color: var(--ink);
