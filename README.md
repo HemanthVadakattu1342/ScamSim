@@ -30,14 +30,13 @@ ScamSim is a static website and does not require a build step or backend.
 
 Alternatively, open `index.html` directly in a modern browser or use the VS Code Live Server extension.
 
-## Deploy
+## Live site
 
-The site can be hosted on any static web host. To use GitHub Pages:
+The deployed app is available at [https://scamsim-eta.vercel.app](https://scamsim-eta.vercel.app).
 
-1. Open the repository's **Settings → Pages**.
-2. Under **Build and deployment**, select **Deploy from a branch**.
-3. Choose the `main` branch and the repository root (`/`), then save.
-4. Open the Pages URL shown in the repository settings after deployment completes.
+## Deploy your own copy
+
+ScamSim is a static website and can be hosted on Vercel or another static web host. For Vercel, import this repository and deploy from the repository root; no build step is required.
 
 ## Privacy and saved progress
 
