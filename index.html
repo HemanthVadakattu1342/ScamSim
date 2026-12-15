@@ -31,6 +31,7 @@
         <button id="btn-lang-toggle" class="nav-util-btn" title="Switch English / Telugu">
           <span id="lang-label">EN / తె</span>
         </button>
+        <button id="btn-theme-toggle" class="nav-util-btn" aria-label="Switch to dark mode">🌙</button>
         <button id="btn-music-toggle" class="nav-util-btn active" title="Toggle Music" aria-pressed="true">🎵</button>
         <button id="btn-sfx-toggle" class="nav-util-btn" title="Toggle Sound Effects" aria-pressed="true">
           <span id="icon-sfx">🔊</span>
@@ -43,6 +44,7 @@
     <section id="screen-title" class="screen screen-title active" aria-label="Title Screen">
       <div class="title-top-controls">
         <button id="btn-title-lang" class="comic-btn comic-btn-white">🌐 EN / తెలుగు</button>
+        <button id="btn-title-theme-toggle" class="comic-btn comic-btn-white" aria-label="Switch to dark mode">🌙</button>
       </div>
 
       <div class="title-content comic-panel-big">
@@ -73,12 +75,27 @@
             <span data-i18n="startStory">▶ Start Story</span>
           </button>
           <button id="btn-skip-to-stories" class="comic-btn comic-btn-white btn-lg">
-            <span data-i18n="allStoriesBtn">📚 All 12 Stories</span>
+            <span data-i18n="allStoriesBtn">📚 All 39 Stories</span>
           </button>
         </div>
 
       </div>
     </section>
+
+    <div id="modal-theme-choice" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="theme-choice-title">
+      <div class="modal-card comic-panel theme-choice-card">
+        <div class="modal-header">
+          <h3 id="theme-choice-title" data-i18n="themePromptTitle">Choose your look</h3>
+        </div>
+        <div class="modal-body">
+          <p class="modal-note" data-i18n="themePromptNote">Pick a theme for ScamSim. You can switch it later.</p>
+          <div class="theme-choice-actions">
+            <button class="comic-btn comic-btn-white theme-choice-button" data-theme-choice="light" data-i18n="lightMode">☀️ Light mode</button>
+            <button class="comic-btn comic-btn-primary theme-choice-button" data-theme-choice="dark" data-i18n="darkMode">🌙 Dark mode</button>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- SCREEN 2: STORY SELECTION SCREEN -->
     <section id="screen-stories" class="screen screen-stories" aria-label="Story Selection">
@@ -95,7 +112,7 @@
               ① Watch and choose &nbsp; ② Find the red flags &nbsp; ③ Learn how to stay safe
             </p>
             <div class="hero-played-row">
-              <strong id="stories-completed-count">0 of 12 played</strong>
+              <strong id="stories-completed-count">0 of 39 played</strong>
               <span class="hero-rank-chip" id="stories-rank-chip">🐣 Rookie</span>
             </div>
             <div class="hero-progress-track">
@@ -107,10 +124,18 @@
                 <span data-i18n="dailyBtn">Daily Challenge: Scam or Genuine?</span>
               </button>
               <button id="btn-replay-intro" class="comic-btn comic-btn-white" data-i18n="watchIntro">↺ Watch Intro</button>
+              <button id="btn-case-files-open" class="comic-btn comic-btn-white" data-i18n="caseFilesBtn">🗂 Case Files</button>
             </div>
           </div>
         </div>
 
+        <div class="stories-search" role="search">
+          <label for="story-search" data-i18n="searchStories">Search stories</label>
+          <div class="story-search-field">
+            <span aria-hidden="true">🔎</span>
+            <input id="story-search" class="comic-input" type="search" data-i18n-placeholder="searchPlaceholder" placeholder="Search by title, scam type, or keyword..." />
+          </div>
+        </div>
         <div id="stories-grid" class="stories-grid" role="list"></div>
       </div>
     </section>
@@ -252,6 +277,23 @@
       </div>
     </div>
 
+    <!-- MODAL: CASE STUDY FILES -->
+    <div id="modal-case-files" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="case-files-title">
+      <div class="modal-card comic-panel">
+        <div class="modal-header">
+          <h3 id="case-files-title" data-i18n="caseFilesTitle">🗂 Cybersecurity Case Files</h3>
+          <button class="btn-icon-close" data-close-modal="modal-case-files" aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-note" data-i18n="caseFilesNote">Explore the case studies and choose a story to play.</p>
+          <div id="case-files-list" class="case-files-list"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="comic-btn comic-btn-primary" data-close-modal="modal-case-files" data-i18n="closeBtn">Done</button>
+        </div>
+      </div>
+    </div>
+
     <!-- MODAL 3: TOP 10 LEADERBOARD -->
     <div id="modal-leaderboard" class="modal-overlay hidden" role="dialog" aria-modal="true">
       <div class="modal-card comic-panel">
@@ -296,5 +338,6 @@
   <script src="js/scenarios-core.js"></script>
   <script src="js/scenarios-more.js"></script>
   <script src="js/engine.js"></script>
+  <script src="js/cases.js"></script>
 </body>
 </html>

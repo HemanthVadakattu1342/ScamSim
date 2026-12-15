@@ -3,6 +3,19 @@
    ========================================================================== */
 
 window.ScamBackgrounds = (function () {
+  let renderCount = 0;
+
+  function scopeSvgIds(markup) {
+    const prefix = `scam-bg-${renderCount++}`;
+    const replacements = new Map();
+    const scopedMarkup = markup.replace(/\bid="([^"]+)"/g, (match, id) => {
+      const uniqueId = `${prefix}-${id}`;
+      replacements.set(id, uniqueId);
+      return `id="${uniqueId}"`;
+    });
+    return scopedMarkup.replace(/url\(#([^)]+)\)/g, (match, id) => `url(#${replacements.get(id) || id})`);
+  }
+
   function bedroom() {
     return `
       <svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
@@ -276,7 +289,7 @@ window.ScamBackgrounds = (function () {
   return {
     render(envId) {
       const fn = MAP[envId] || bedroom;
-      return fn();
+      return scopeSvgIds(fn());
     }
   };
 })();

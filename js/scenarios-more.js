@@ -212,6 +212,8 @@
     };
   }
 
+  window.ScamScenarios.build = buildScenario;
+
   const MORE_SCENARIOS = [
     // 2. SMS Phishing — The Suspicious Delivery Message
     buildScenario({
@@ -1039,7 +1041,7 @@
       ],
       endingTitle: 'Tech Guardian! You Shut Down the Scareware Popup.',
       endingLesson: 'Websites cannot scan your computer for viruses. Close scareware browser tabs and never give strangers remote access.',
-      endingDialogue: "You've mastered all 12 real-world scam defenses!"
+      endingDialogue: "You've learned how to recognize and respond to this scam!"
     })
   ];
 

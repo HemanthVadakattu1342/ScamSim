@@ -8,6 +8,7 @@ window.ScamAudio = (function () {
   let sfxEnabled = true;
   let voiceEnabled = false;
   let musicTimer = null;
+  let musicGain = null;
   let stepIndex = 0;
 
   // Soft lo-fi chord progression (Cmaj7 -> Am7 -> Fmaj7 -> G6)
@@ -23,6 +24,9 @@ window.ScamAudio = (function () {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return null;
       ctx = new AudioCtx();
+      musicGain = ctx.createGain();
+      musicGain.gain.value = musicEnabled ? 1 : 0;
+      musicGain.connect(ctx.destination);
     }
     return ctx;
   }
@@ -103,7 +107,7 @@ window.ScamAudio = (function () {
         gain.gain.exponentialRampToValueAtTime(0.035, now + 0.25);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.3);
         osc.connect(gain);
-        gain.connect(ac.destination);
+        gain.connect(musicGain);
         osc.start(now);
         osc.stop(now + 2.35);
       });
@@ -112,7 +116,10 @@ window.ScamAudio = (function () {
 
   function startMusic() {
     if (musicTimer) return;
-    ensureContext();
+    const ac = ensureContext();
+    if (!ac) return;
+    musicGain.gain.cancelScheduledValues(ac.currentTime);
+    musicGain.gain.setTargetAtTime(1, ac.currentTime, 0.02);
     playMusicChord();
     musicTimer = setInterval(playMusicChord, 2400);
   }
@@ -121,6 +128,10 @@ window.ScamAudio = (function () {
     if (musicTimer) {
       clearInterval(musicTimer);
       musicTimer = null;
+    }
+    if (ctx && musicGain) {
+      musicGain.gain.cancelScheduledValues(ctx.currentTime);
+      musicGain.gain.setTargetAtTime(0, ctx.currentTime, 0.015);
     }
   }
 

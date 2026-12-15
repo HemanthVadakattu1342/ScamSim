@@ -57,10 +57,10 @@ window.ScamScenarios.INTRO = {
         right: { id: 'maya', state: 'happy' }
       },
       speaker: 'mentor',
-      text: "Ready to begin? Let's jump into Story 1: The Internship Email—or pick any of the 12 stories anytime!",
+      text: "Ready to begin? Let's jump into Story 1: The Internship Email—or pick any of the stories anytime!",
       choices: [
         { label: '▶ Play Episode 1: The Internship Email', action: 'start_story_1', style: 'primary' },
-        { label: '📚 View All 12 Stories', action: 'open_stories' }
+        { label: '📚 View All Stories', action: 'open_stories' }
       ]
     }
   }

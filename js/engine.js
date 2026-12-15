@@ -11,6 +11,8 @@
     { id: 'champion', icon: '🛡️', key: 'rank_champion', min: 400, nextMin: 400 }
   ];
 
+  let storageWriteWarningShown = false;
+
   const ACHIEVEMENTS_CATALOG = [
     { id: 'first_story', icon: '🌟', title: 'First Case Closed', desc: 'Complete your first interactive ScamSim story.' },
     { id: 'first_step_hero', icon: '⚡', title: 'First-Step Spotter', desc: 'Spot a scam safely on the very first decision!' },
@@ -20,7 +22,7 @@
     { id: 'sms_sleuth', icon: '💬', title: 'Smishing Sleuth', desc: 'Complete Episode 2: The Suspicious Delivery Message.' },
     { id: 'upi_guardian', icon: '💳', title: 'UPI Guardian', desc: 'Complete Episode 3: The Payment Confusion.' },
     { id: 'voice_skeptic', icon: '🎙️', title: 'Voice Skeptic', desc: 'Complete Episode 8: AI Voice Impersonation.' },
-    { id: 'all_12_master', icon: '🏆', title: 'Cyber Champion', desc: 'Complete all 12 cybersecurity awareness stories.' }
+    { id: 'all_12_master', icon: '🏆', title: 'Cyber Champion', desc: 'Complete every story.' }
   ];
 
   // Fictional campus contenders for local Top 10 leaderboard
@@ -58,12 +60,38 @@
   let isTyping = false;
   let dailyIndex = 0;
   let lastTypingSoundAt = 0;
+  let afterThemeChoice = null;
 
   function navigate(route) {
     const nextHash = `#${route}`;
     if (window.location.hash !== nextHash) {
       window.location.hash = route;
     }
+  }
+
+  function applyTheme(theme, persist = true) {
+    document.body.dataset.theme = theme;
+    if (persist) {
+      progress.theme = theme;
+      saveProgress();
+    }
+    const isDark = theme === 'dark';
+    const label = ScamI18n.t(isDark ? 'switchToLight' : 'switchToDark');
+    ['btn-theme-toggle', 'btn-title-theme-toggle'].forEach((id) => {
+      const button = $(id);
+      button.textContent = isDark ? '☀️' : '🌙';
+      button.setAttribute('aria-label', label);
+      button.title = label;
+    });
+  }
+
+  function continueAfterThemeChoice(action) {
+    if (progress.theme) {
+      action();
+      return;
+    }
+    afterThemeChoice = action;
+    $('modal-theme-choice').classList.remove('hidden');
   }
 
   function updateSceneUrl(sceneId) {
@@ -78,7 +106,7 @@
   }
 
   function closeAllModals() {
-    ['modal-profile', 'modal-report', 'modal-leaderboard', 'modal-daily'].forEach((id) => {
+    ['modal-profile', 'modal-report', 'modal-leaderboard', 'modal-daily', 'modal-case-files', 'modal-theme-choice'].forEach((id) => {
       $(id).classList.add('hidden');
     });
   }
@@ -126,6 +154,12 @@
       document.title = 'ScamSim — Daily Challenge';
       switchScreen(screenStories);
       openDailyModal(true);
+      return;
+    }
+    if (route === '/cases') {
+      document.title = 'ScamSim — Case Files';
+      switchScreen(screenStories);
+      openCaseFilesModal(true);
       return;
     }
 
@@ -185,6 +219,7 @@
           nickname: (p.nickname || 'Player').slice(0, 16),
           outfit: p.outfit || 'teal',
           lang: p.lang === 'te' ? 'te' : 'en',
+          theme: p.theme === 'dark' || p.theme === 'light' ? p.theme : '',
           totalScore: Number(p.totalScore) || 0,
           streak: Number(p.streak) || 0,
           bestStreak: Number(p.bestStreak) || 0,
@@ -196,11 +231,14 @@
           dailyAnswered: p.dailyAnswered || {}
         };
       }
-    } catch (e) {}
+    } catch (error) {
+      console.warn('ScamSim could not load saved progress; starting with default progress.', error);
+    }
     return {
       nickname: 'Player',
       outfit: 'teal',
       lang: 'en',
+      theme: '',
       totalScore: 0,
       streak: 0,
       bestStreak: 0,
@@ -216,8 +254,24 @@
   function saveProgress() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
-    } catch (e) {}
+    } catch (error) {
+      console.error('ScamSim could not save progress:', error);
+      if (!storageWriteWarningShown && $('toast-container')) {
+        storageWriteWarningShown = true;
+        showToast('Progress could not be saved in this browser.');
+      }
+    }
     updateHudAndRanks();
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (char) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[char]);
   }
 
   function getRank(score) {
@@ -253,6 +307,9 @@
     const lang = ScamI18n.getLang();
     document.querySelectorAll('[data-i18n]').forEach((el) => {
       el.textContent = ScamI18n.t(el.getAttribute('data-i18n'));
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+      el.setAttribute('placeholder', ScamI18n.t(el.getAttribute('data-i18n-placeholder')));
     });
     $('lang-label').textContent = lang === 'en' ? 'EN / తె' : 'తె / EN';
     $('btn-title-lang').textContent = lang === 'en' ? '🌐 తెలుగు / EN' : '🌐 EN / తెలుగు';
@@ -362,7 +419,19 @@
   function renderStoriesGrid() {
     const grid = $('stories-grid');
     const episodes = window.ScamScenarios.EPISODES;
-    grid.innerHTML = episodes.map((ep) => {
+    const searchTerm = $('story-search').value.trim().toLocaleLowerCase();
+    const visibleEpisodes = episodes.filter((ep) => {
+      const searchableText = [
+        ep.number,
+        `ep ${ep.number}`,
+        ScamI18n.getEpisodeText(ep.id, 'title', ep.title),
+        ScamI18n.getEpisodeText(ep.id, 'category', ep.category),
+        ScamI18n.getEpisodeText(ep.id, 'description', ep.description),
+        ScamI18n.getEpisodeText(ep.id, 'setting', ep.setting)
+      ].join(' ').toLocaleLowerCase();
+      return searchableText.includes(searchTerm);
+    });
+    grid.innerHTML = visibleEpisodes.length ? visibleEpisodes.map((ep) => {
       const done = progress.completed[ep.id];
       const title = ScamI18n.getEpisodeText(ep.id, 'title', ep.title);
       const cat = ScamI18n.getEpisodeText(ep.id, 'category', ep.category);
@@ -397,7 +466,7 @@
           </div>
         </article>
       `;
-    }).join('');
+    }).join('') : `<div class="story-search-empty" role="listitem">${ScamI18n.t('noStoriesFound')}</div>`;
     updateHudAndRanks();
   }
 
@@ -985,7 +1054,7 @@
           <span class="lb-rank">#${idx + 1}</span>
           <span class="lb-name">
             <span class="avatar-swatch" style="background:${color};"></span>
-            <span>${row.nickname}${row.isMe ? ' (You)' : ''}</span>
+            <span>${escapeHtml(row.nickname)}${row.isMe ? ' (You)' : ''}</span>
             <span class="rank-mini">${rank.icon} ${ScamI18n.t(rank.key)}</span>
           </span>
           <span class="lb-score">${row.score} pts</span>
@@ -1046,6 +1115,24 @@
     $('modal-daily').classList.remove('hidden');
   }
 
+  function openCaseFilesModal(fromRoute) {
+    if (!fromRoute) {
+      navigate('/cases');
+      return;
+    }
+    ScamAudio.modal();
+    const cases = window.ScamScenarios.EPISODES.filter((episode) => episode.category === 'Case Study');
+    $('case-files-list').innerHTML = cases.map((episode) => `
+      <article class="case-file-item">
+        <h4>${episode.title}</h4>
+        <button class="comic-btn comic-btn-primary" data-episode-id="${episode.id}" aria-label="${ScamI18n.t('playCase')}: ${episode.title}">
+          ${ScamI18n.t('playCase')}
+        </button>
+      </article>
+    `).join('');
+    $('modal-case-files').classList.remove('hidden');
+  }
+
   function openProfileModal(fromRoute) {
     if (!fromRoute) {
       navigate('/profile');
@@ -1079,8 +1166,10 @@
       const nick = $('title-nickname-input').value.trim().slice(0, 16);
       if (nick) progress.nickname = nick;
       saveProgress();
-      if (!progress.seenIntro) startIntro();
-      else openStoriesScreen();
+      continueAfterThemeChoice(() => {
+        if (!progress.seenIntro) startIntro();
+        else openStoriesScreen();
+      });
     });
 
     $('btn-skip-to-stories').addEventListener('click', () => {
@@ -1088,7 +1177,7 @@
       if (nick) progress.nickname = nick;
       progress.seenIntro = true;
       saveProgress();
-      openStoriesScreen();
+      continueAfterThemeChoice(openStoriesScreen);
     });
 
     $('btn-replay-intro').addEventListener('click', startIntro);
@@ -1104,6 +1193,7 @@
       const btn = e.target.closest('[data-episode-id]') || (card && card.querySelector('[data-episode-id]'));
       if (btn) startEpisode(btn.getAttribute('data-episode-id'));
     });
+    $('story-search').addEventListener('input', renderStoriesGrid);
 
     btnContinue.addEventListener('click', handleContinue);
 
@@ -1125,6 +1215,7 @@
       progress.lang = next;
       saveProgress();
       applyTranslations();
+      applyTheme(progress.theme || 'light', false);
       ScamAudio.page();
       showToast(next === 'te' ? 'తెలుగు భాష ఎంచుకోబడింది (మొదటి 4 కథలు)' : 'English language active');
     };
@@ -1137,6 +1228,20 @@
       const btn = $('btn-music-toggle');
       btn.classList.toggle('active', on);
       btn.setAttribute('aria-pressed', String(on));
+      btn.textContent = on ? '🎵' : '🔇';
+      btn.title = on ? 'Turn music off' : 'Turn music on';
+    });
+    const toggleTheme = () => applyTheme(progress.theme === 'dark' ? 'light' : 'dark');
+    $('btn-theme-toggle').addEventListener('click', toggleTheme);
+    $('btn-title-theme-toggle').addEventListener('click', toggleTheme);
+    $('modal-theme-choice').querySelectorAll('[data-theme-choice]').forEach((button) => {
+      button.addEventListener('click', () => {
+        applyTheme(button.getAttribute('data-theme-choice'));
+        $('modal-theme-choice').classList.add('hidden');
+        const action = afterThemeChoice;
+        afterThemeChoice = null;
+        if (action) action();
+      });
     });
     $('btn-sfx-toggle').addEventListener('click', () => {
       const on = ScamAudio.toggleSfx();
@@ -1165,6 +1270,11 @@
     $('btn-report-open').addEventListener('click', openReportModal);
     $('btn-leaderboard-open').addEventListener('click', openLeaderboardModal);
     $('btn-daily-open').addEventListener('click', openDailyModal);
+    $('btn-case-files-open').addEventListener('click', openCaseFilesModal);
+    $('case-files-list').addEventListener('click', (event) => {
+      const button = event.target.closest('[data-episode-id]');
+      if (button) startEpisode(button.getAttribute('data-episode-id'));
+    });
     $('btn-daily-next').addEventListener('click', () => {
       ScamAudio.incomingMessage();
       dailyIndex += 1;
@@ -1186,6 +1296,7 @@
         nickname: progress.nickname,
         outfit: progress.outfit,
         lang: progress.lang,
+        theme: progress.theme,
         totalScore: 0,
         streak: 0,
         bestStreak: 0,
@@ -1224,6 +1335,9 @@
     $('btn-sfx-toggle').classList.add('active');
     $('btn-music-toggle').classList.toggle('active', ScamAudio.isMusicEnabled());
     $('btn-music-toggle').setAttribute('aria-pressed', String(ScamAudio.isMusicEnabled()));
+    $('btn-music-toggle').textContent = ScamAudio.isMusicEnabled() ? '🎵' : '🔇';
+    $('btn-music-toggle').title = ScamAudio.isMusicEnabled() ? 'Turn music off' : 'Turn music on';
+    applyTheme(progress.theme || 'light', false);
     window.addEventListener('hashchange', applyRoute);
     if (!window.location.hash) {
       history.replaceState(null, '', '#/');
